@@ -36,7 +36,6 @@ Let's start by loading all the packages needed for this analysis, and importing 
 
 ```{r}
 library(tidyverse)
-library(ggplot2)
 
 chscy_data <- read.csv("../data/data_story_data.csv")
 ```
