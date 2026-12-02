@@ -1,0 +1,116 @@
+---
+title: "Milestone 2"
+author: "AnnaRose Beckett-Herbert"
+date: "11/17/2026"
+format: html
+editor: visual
+---
+
+```{r}
+# loading in the necessary packages
+library(tidyverse)
+```
+
+```{r}
+# import the Statscan dataset
+my_data <- read.csv("../data/data_story_data.csv")
+```
+
+```{r}
+# remove provincial level estimates and other health indicators 
+my_data <- my_data |>
+  filter(
+    GEO == "Canada",
+    Indicators == "Perceived mental health, excellent or very good"
+  )
+
+head(my_data)
+```
+
+```{r}
+# rename relevant columns
+names(my_data)[names(my_data) == "Age.group.in.2019"] <- "Age_group"
+names(my_data)[names(my_data) == "Gender.in.2019"] <- "Gender"
+names(my_data)[names(my_data) == "Indicators"] <- "Indicator"
+names(my_data)[names(my_data) == "Characteristics"] <- "MetricType"
+names(my_data)[names(my_data) == "VALUE"] <- "Value"
+
+names(my_data)
+```
+
+```{r}
+# remove age group = total and gender = total groups
+my_data <- my_data |>
+  filter(
+    Age_group != "Total, 12 to 17 years",
+    Gender != "Total, Gender+"
+  )
+
+head(my_data)
+```
+
+```{r}
+# retain only observations reporting the number of persons
+my_data <- my_data |>
+  filter(MetricType == "Number of persons")
+
+head(my_data)
+```
+
+```{r}
+# standardize the whitespace in the original status levels to remove inconsistencies 
+my_data$Status <- stringr::str_squish(my_data$Status)
+
+# simplify the original reporting status labels
+my_data <- my_data |>
+  mutate(
+    Status = case_when(
+      Status == "Reported indicator in 2019 only" ~ "2019_only",
+      Status == "Reported indicator in 2023 only" ~ "2023_only",
+      Status == "Reported indicator in 2019 and 2023" ~ "both",
+      Status == "Did not report indicator in 2019 and 2023" ~ "neither"
+    )
+  )
+```
+
+```{r}
+# reshape the data from long to wide format so each status category becomes its own column
+reshaped_data <- my_data |>
+  select(Age_group, Gender, Status, Value) |>
+  pivot_wider(
+    names_from = Status,
+    values_from = Value
+  )
+```
+
+```{r}
+# combine categories so that "both" is included in 2019 and 2023
+# calculate the difference between counts for 2023 and 2019
+reshaped_data <- reshaped_data |>
+  mutate(
+    number_2019 = `2019_only` + both,
+    number_2023 = `2023_only` + both,
+    change = number_2023 - number_2019
+  )
+
+reshaped_data
+```
+
+```{r}
+# calculate the total population represented by the four status categories 
+# use this total as the denominator to calculate the percentage for each year
+reshaped_data <- reshaped_data |>
+  mutate(
+    total_pop = `2019_only` + `2023_only` + both + neither,
+    pct_2019 = (number_2019 / total_pop) * 100,
+    pct_2023 = (number_2023 / total_pop) * 100,
+    pct_point_change = pct_2023 - pct_2019
+  )
+
+reshaped_data
+```
+
+```{r}
+# export cleaned data
+write.csv(reshaped_data, "../data/cleaned_data.csv", row.names = FALSE)
+```

@@ -1,0 +1,61 @@
+---
+title: "Data Testing"
+author: "AnnaRose Beckett-Herbert"
+date: "11/17/2026"
+format: html
+editor: visual
+---
+
+## Testing
+
+```{r}
+library(tidyverse)
+
+reshaped_data <- read.csv(
+  "../data/cleaned_data.csv",
+  check.names = FALSE
+)
+```
+
+```{r}
+# calculate the percentage represented by each category and make sure they sum to approx. 100%
+status_totals <- reshaped_data |>
+  mutate(
+    pct_2019 = `2019_only` / total_pop * 100,
+    pct_2023 = `2023_only` / total_pop * 100,
+    pct_both = both / total_pop * 100,
+    pct_neither = neither / total_pop * 100,
+    total_percentage = pct_2019 + pct_2023 +
+      pct_both + pct_neither
+  )
+
+status_totals
+
+# return TRUE if the four categories account for approximately 100% of each group's population
+all(abs(status_totals$total_percentage - 100) < 0.01)
+```
+
+```{r}
+# check that the population totals are present and positive
+all(!is.na(reshaped_data$total_pop))
+all(reshaped_data$total_pop > 0)
+
+# confirm that none of the four status counts are missing
+all(!is.na(reshaped_data$`2019_only`))
+all(!is.na(reshaped_data$`2023_only`))
+all(!is.na(reshaped_data$both))
+all(!is.na(reshaped_data$neither))
+
+# confirm that none of the status counts are negative 
+all(reshaped_data$`2019_only` >= 0)
+all(reshaped_data$`2023_only` >= 0)
+all(reshaped_data$both >= 0)
+all(reshaped_data$neither >= 0)
+```
+
+```{r}
+# confirm that the filtering and reshaping produced the four expected categories 
+nrow(reshaped_data) == 4
+
+n_distinct(reshaped_data$Age_group, reshaped_data$Gender) == 4
+```

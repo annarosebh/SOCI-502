@@ -1,0 +1,245 @@
+---
+title: "A Longitudinal Analysis of Canadian Youth Mental Health"
+author: "AnnaRose Beckett-Herbert"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: false
+    title-block-banner: false
+    code-fold: true
+    code-tools: true
+    css: ../css/styles.css
+---
+
+# Introduction
+
+Youth mental health has become an increasingly important public health concern in Canada and around the world. Research has documented declines in mental health among adolescents in recent years, potentially exacerbated by the COVID-19 pandemic and its associated disruptions. However, these changes may not have been experienced equally across groups. Young people's mental health and vulnerabilities can vary according to developmental stage and social and structural factors such as race, class, and gender. Examining these differences can help us better understand whose well being may be most at risk and where supports and interventions may be needed.
+
+In this data story, we will examine how the percentage of Canadian youth reporting excellent or very good mental health changed between 2019 and 2023, and how these changes varied by age and gender. Using data from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), we will compare Boys+ and Girls+ across two age groups (12–14 and 15–17). These age groups reflect respondents' ages in 2019, meaning that they were approximately 16–18 and 19–21 in 2023.
+
+Looking at variation across age and gender is particularly important because these factors may shape both young people's experiences of mental health as well as reporting patterns, Younger and older adolescents may experience different pressures and challenges as they move through different stages of development. Similarly, differences between boys and girls may reflect disparities in well being, but could also differently gendered expectations around emotional expression and help seeking.
+
+Using this data set, I ask: How did the percentage of Canadian youth reporting excellent or very good mental health change between 2019 and 2023, and how did these changes differ by age and gender?
+
+# Data & Provenance
+
+Our data come from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), a national survey collecting information on various indicators of the health and well being of children and youth in Canada. **Add sentence or two here about who made them and what decisions they made. T**he dataset was accessed through the Government of Canada's Open Government portal and follows the same cohort of young people between 2019 and 2023.
+
+Age groups are defined according to respondents' ages in 2019 (12–14 and 15–17), while gender is categorized as Boys+ and Girls+. The "+" indicates that non-binary respondents are distributed between these two categories to protect confidentiality, rather than reported separately. The analysis focuses on the indicator *perceived mental health, excellent or very good*, using Statistics Canada's estimates of the number of persons in each reporting status category.
+
+# Data Preparation
+
+Let's start by loading all the packages needed for this analysis, and importing the Statscan data.
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+
+chscy_data <- read.csv("../data/data_story_data.csv")
+```
+
+Let's take a look at the raw data.
+
+```{r}
+raw_preview <- chscy_data |>
+  group_by(Indicators) |>
+  slice_head(n = 1) |>
+  ungroup() |>
+  slice_head(n = 10)
+
+knitr::kable(
+  raw_preview,
+  format = "html",
+  caption = "Sample of raw dataset"
+)
+```
+
+As we can see, there are a lot of health indicators in the data besides the ones of interest.
+
+## Cleaning & Filtering
+
+To focus our analysis on the question at hand, we will retain only observations for all of Canada and the indicator *perceived mental health, excellent or very good*. We will also exclude the total age and gender categories so that we can compare the four age/gender groups separately. Finally, we will select only the number of persons estimates, which we will use to calculate percentages.
+
+```{r}
+# Filter the dataset and retain relevant observations
+chscy_data <- chscy_data |>
+  filter(
+    GEO == "Canada",
+    Indicators == "Perceived mental health, excellent or very good"
+  )
+
+# Rename columns for easier reference
+names(chscy_data)[names(chscy_data) == "Age.group.in.2019"] <- "Age_group"
+names(chscy_data)[names(chscy_data) == "Gender.in.2019"] <- "Gender"
+names(chscy_data)[names(chscy_data) == "Indicators"] <- "Indicator"
+names(chscy_data)[names(chscy_data) == "Characteristics"] <- "MetricType"
+names(chscy_data)[names(chscy_data) == "VALUE"] <- "Value"
+
+# Remove overall age and gender categories and retain person estimates
+chscy_data <- chscy_data |>
+  filter(
+    Age_group != "Total, 12 to 17 years",
+    Gender != "Total, Gender+",
+    MetricType == "Number of persons"
+  )
+```
+
+Next, let's reorganize the reporting status categories. The survey distinguishes between respondents who reported excellent or very good mental health in 2019 only, in 2023 only, in both years, or in neither year. We will simplify these category labels and reshape the data so that each age and gender group has one row, with a separate column for each reporting status.
+
+```{r}
+# Simplify reporting-status labels
+chscy_data$Status <- stringr::str_squish(chscy_data$Status)
+
+chscy_data <- chscy_data |>
+  mutate(
+    Status = case_when(
+      Status == "Reported indicator in 2019 only" ~ "2019_only",
+      Status == "Reported indicator in 2023 only" ~ "2023_only",
+      Status == "Reported indicator in 2019 and 2023" ~ "both",
+      Status == "Did not report indicator in 2019 and 2023" ~ "neither"
+    )
+  )
+
+# Reshape the data into one row per age and gender group
+analysis_data <- chscy_data |>
+  select(Age_group, Gender, Status, Value) |>
+  pivot_wider(
+    names_from = Status,
+    values_from = Value
+  )
+```
+
+# Measuring Change over Time
+
+Now that each reporting status has its own column, we can calculate the percentage reporting excellent or very good mental health in each year. Those who reported the indicator in both years contribute to both yearly estimates, while those who reported it in only one year contribute to that year's estimate. We will divide each yearly estimate by the total number of persons across all four reporting status categories within that age and gender group.
+
+```{r}
+# Calculate yearly estimates and percentages
+analysis_data <- analysis_data |>
+  mutate(
+    number_2019 = `2019_only` + both,
+    number_2023 = `2023_only` + both,
+    total_pop = `2019_only` + `2023_only` + both + neither,
+    pct_2019 = (number_2019 / total_pop) * 100,
+    pct_2023 = (number_2023 / total_pop) * 100,
+    pct_point_change = pct_2023 - pct_2019
+  )
+
+knitr::kable(
+  analysis_data,
+  format = "html",
+  caption = "Mental health reporting by age and gender group",
+  digits = 1,
+  col.names = c(
+    "Age group", "Gender", "2019 only", "2023 only",
+    "Both years", "Neither year", "2019 estimate",
+    "2023 estimate", "Total", "2019 (%)", "2023 (%)",
+    "Change (pp)"
+  )
+)
+```
+
+# How has youth mental health changed?
+
+Now that we've cleaned and filtered the data, we can look at how the percentage reporting excellent or very good mental health changed between 2019 and 2023. Comparing the four age and gender groups will help us see whether the decline was similar across groups or whether some experienced larger changes.
+
+```{r}
+plot_data <- analysis_data |>
+  pivot_longer(
+    cols = c(pct_2019, pct_2023),
+    names_to = "Year",
+    values_to = "Percentage"
+  ) |>
+  mutate(
+    Year = recode(
+      Year,
+      "pct_2019" = "2019",
+      "pct_2023" = "2023"
+    ),
+    Group = case_when(
+      Age_group == "12 to 14 years" & Gender == "Boys+" ~ "Boys, 12–14",
+      Age_group == "15 to 17 years" & Gender == "Boys+" ~ "Boys, 15–17",
+      Age_group == "12 to 14 years" & Gender == "Girls+" ~ "Girls, 12–14",
+      Age_group == "15 to 17 years" & Gender == "Girls+" ~ "Girls, 15–17"
+    )
+  )
+
+ggplot(plot_data, aes(
+  x = Year,
+  y = Percentage,
+  color = Group,
+  group = Group
+)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  ylim(20, 90) +
+  labs(
+    title = "Changes in Excellent or Very Good Mental Health, 2019–2023",
+    x = "Year",
+    y = "Percentage",
+    color = "Age and Gender"
+  ) +
+  theme_minimal()
+```
+
+The first thing that stands out is that the percentage reporting excellent or very good mental health declined across all four age and gender groups. However, the size of these declines varied.
+
+In 2019, boys aged 12–14 had the highest percentage reporting positive mental health, at around 80%. Girls in the same age group were also relatively likely to report positive mental health, at around 70%. Among older respondents, the percentages were lower: around 67% for boys and 50% for girls. By 2023, percentages had fallen across every group, with a particularly noticeable change among girls aged 12–14. This group experienced the steepest decline of all four groups, falling from approximately 70% to 37%.
+
+The annual percentages give us an overview of these changes, but they don't show whether respondents reported the same level of mental health in both years. Some reported excellent or very good mental health in both 2019 and 2023, while others reported it in one year but not the other, or in neither year. Let's take a closer look at how respondents were distributed across these four reporting patterns.
+
+```{r}
+# pivoting the data longer so that reporting status goes from four discrete columns to one variable with four choices
+status_data <- analysis_data |>
+  select(Age_group, Gender, `2019_only`, `2023_only`, both, neither, total_pop) |>
+  pivot_longer(
+    cols = c(`2019_only`, `2023_only`, both, neither),
+    names_to = "Status",
+    values_to = "Count"
+  ) |>
+  mutate(
+    Percentage = (Count / total_pop) * 100,
+    Status = recode(
+      Status,
+      "2019_only" = "2019 only",
+      "2023_only" = "2023 only",
+      "both" = "Both years",
+      "neither" = "Neither year"
+    )
+  )
+
+ggplot(status_data, aes(
+  x = Gender,
+  y = Percentage,
+  fill = Status
+)) +
+  geom_col() +
+  geom_text(
+    aes(label = ifelse(Percentage >= 5, sprintf("%.1f%%", Percentage), "")),
+    position = position_stack(vjust = 0.5),
+    size = 3,
+    color = "black"
+  ) +
+  facet_wrap(~ Age_group) +
+  labs(
+    title = "Excellent/Very Good Mental Health Reporting Across 2019 and 2023",
+    x = "Gender",
+    y = "Percentage of group",
+    fill = "Reporting status"
+  ) +
+  theme_minimal()
+```
+
+Across all four age and gender groups, the percentage reporting excellent or very good mental health in 2019 only was larger than the percentage reporting it in 2023 only. This helps explain the overall declines: in every group, a greater proportion reported positive mental health in 2019 but not in 2023 than reported it in 2023 but not in 2019.
+
+# Limitations
+
+There are several important limitations to these findings. Although it may be tempting to attribute these changes to the COVID-19 pandemic because of the period in which the data were collected, this analysis cannot establish the extent to which the pandemic contributed. The indicator also captures young people's own assessments of their mental health rather than clinical measures. This is particularly significant because gendered expectations may influence how people label and report on their mental health. Finally as mentioned above, the Boys+ and Girls+ categories do not allow us to examine non-binary respondents separately. Nevertheless, following the same cohort over four years offers a valuable opportunity to examine how perceived mental health changed as these young people moved through adolescence and into early adulthood.
+
+# Conclusion
+
+Between 2019 and 2023, the percentage of Canadian youth reporting excellent or very good mental health declined across all four age and gender groups in this dataset. However, the findings reveal important differences in how these declines played out. Girls+ aged 12–14 experienced the steepest decline, while Girls+ aged 15–17 had the largest share of respondents who did not report excellent or very good mental health in either year. Among boys, younger respondents experienced a substantial decline but also had the largest share reporting excellent or very good mental health in both years.
+
+This analysis suggests that adolescent girls may be struggling more with their mental health, may be more likely to report it than boys, or some combination of both. Younger girls appear particularly vulnerable given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
