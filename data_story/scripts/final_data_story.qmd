@@ -10,6 +10,7 @@ format:
     title-block-banner: false
     code-fold: true
     code-tools: true
+    bibliography: references.bib
     css: ../css/styles.css
 ---
 
@@ -243,3 +244,5 @@ There are several important limitations to these findings. Although it may be te
 Between 2019 and 2023, the percentage of Canadian youth reporting excellent or very good mental health declined across all four age and gender groups in this dataset. However, the findings reveal important differences in how these declines played out. Girls+ aged 12–14 experienced the steepest decline, while Girls+ aged 15–17 had the largest share of respondents who did not report excellent or very good mental health in either year. Among boys, younger respondents experienced a substantial decline but also had the largest share reporting excellent or very good mental health in both years.
 
 This analysis suggests that adolescent girls may be struggling more with their mental health, may be more likely to report it than boys, or some combination of both. Younger girls appear particularly vulnerable given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
+
+# References
