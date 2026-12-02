@@ -1,0 +1,27 @@
+
+.cell-output-display {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+table th,
+table td {
+  border: 1px solid #adb5bd;
+  padding: 8px 10px;
+}
+
+table thead th {
+  background-color: #e2e7ed;
+  font-weight: 600;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: #f1f3f5;
+}
