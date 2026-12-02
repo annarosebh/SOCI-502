@@ -5,7 +5,7 @@ AnnaRose Beckett-Herbert
 
 ### Overview 
 
-This project examines changes in the percentage of Canadian youth reporting excellent or very good mental health between 2019 and 2023, comparing patterns across age and gender groups
+This project examines changes in the percentage of Canadian youth reporting excellent or very good mental health between 2019 and 2023, comparing patterns across age and gender groups.
 
 ### Data Source
 
