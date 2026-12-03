@@ -18,7 +18,7 @@ format:
 
 Youth mental health has become an increasingly important public health concern in Canada and around the world [@wiens2020]. Research has documented declines in mental health among adolescents in recent years, potentially exacerbated by the COVID-19 pandemic and its associated disruptions [@mckinnon2025]. However, these changes may not have been experienced equally across groups. Young people's mental health and vulnerabilities can vary according to developmental stage and social and structural factors such as race, class, and gender [@terhaag2021]. Examining these differences can help us better understand whose well being may be most at risk and where supports and interventions may be needed.
 
-In this data story, we will examine how the percentage of Canadian youth reporting excellent or very good mental health changed between 2019 and 2023, and how these changes varied by age and gender. Using data from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), we will compare Boys+ and Girls+ across two age groups (12–14 and 15–17). These age groups reflect respondents' ages in 2019, meaning that they were approximately 16–18 and 19–21 in 2023 
+In this data story, we will examine how the percentage of Canadian youth reporting excellent or very good mental health changed between 2019 and 2023, and how these changes varied by age and gender. Using data from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), we will compare Boys+ and Girls+ across two age groups (12–14 and 15–17). These age groups reflect respondents' ages in 2019, meaning that they were approximately 16–18 and 19–21 in 2023.
 
 Looking at variation across age and gender is particularly important because these factors may shape both young people's experiences of mental health and how they report on it. Younger and older adolescents may experience different pressures and challenges as they move through different stages of development. Similarly, differences between boys and girls may reflect disparities in wellbeing, but may also be affected by gendered expectations around emotional expression and help seeking.
 
@@ -30,13 +30,13 @@ The data for this analysis come from Statistics Canada's Canadian Health Survey 
 
 The survey was developed by Statistics Canada in collaboration with the Public Health Agency of Canada and a national research team at the Offord Centre for Child Studies at McMaster University [@statcan2024]. Conducted in 2019 and again in 2023, the survey followed the same cohort of young people to examine changes in their health and wellbeing over time. Of the 41,934 participants selected for follow-up, 22,739 completed the 2023 survey. Statistics Canada applied survey weights to make the resulting estimates representative of the 2019 population of children and youth [@statcan2024].
 
-The survey includes respondents who were aged 12–17 in 2019 (and therefore 16–21 in 2023). For this analysis, I focus on two age groups (12–14 and 15–17 in 2019) and the Boys+ and Girls+ gender categories. The "+" indicates that non-binary respondents are included in these categories to protect confidentiality, rather than reported separately [@chscy2024]. Perceived mental health was measured by asking respondents, "In general, how is your mental health?" Responses were recorded using five categories: excellent, very good, good, fair, and poor [@statcan2024].
+The survey includes respondents who were aged 12–17 in 2019 (and therefore 16–21 in 2023). For this analysis, we will focus on two age groups (12–14 and 15–17 in 2019) and the Boys+ and Girls+ gender categories. The "+" indicates that non-binary respondents are included in these categories to protect confidentiality, rather than reported separately [@chscy2024]. Perceived mental health was measured by asking respondents, "In general, how is your mental health?" Responses were recorded using five categories: excellent, very good, good, fair, and poor [@statcan2024].
 
 # Data Preparation
 
-The data were cleaned and analysed using R [@RCoreTeam], using packages from the tidyverse collection used for data manipulation and visualization [@tidyverse].
+The data were cleaned and analysed using R [@RCoreTeam], with packages from the tidyverse collection supporting data manipulation and visualization [@tidyverse].
 
-Let's start by loading all the packages needed for this analysis, and importing the Statscan data.
+We begin by loading all the packages needed for this analysis and importing the CHSCY data.
 
 ```{r}
 library(tidyverse)
@@ -44,7 +44,7 @@ library(tidyverse)
 chscy_data <- read.csv("../data/data_story_data.csv")
 ```
 
-Let's take a look at the raw data.
+The dataset contains a range of health indicators, besides the mental health indicators of interest. The following table provides a sample of the available data:
 
 ```{r}
 raw_preview <- chscy_data |>
@@ -59,8 +59,6 @@ knitr::kable(
   caption = "Sample of raw dataset"
 )
 ```
-
-As we can see, there are a lot of health indicators in the data besides the ones of interest.
 
 ## Cleaning & Filtering
 
@@ -90,7 +88,7 @@ chscy_data <- chscy_data |>
   )
 ```
 
-Next, let's reorganize the reporting status categories. The survey distinguishes between respondents who reported excellent or very good mental health in 2019 only, in 2023 only, in both years, or in neither year. We will simplify these category labels and reshape the data so that each age and gender group has one row, with a separate column for each reporting status.
+Next, let's reorganize the reporting status categories. The survey distinguishes between respondents who reported excellent or very good mental health in 2019 only, in 2023 only, in both years, or in neither year. We can simplify these category labels and reshape the data so that each age and gender group has one row, with a separate column for each reporting status.
 
 ```{r}
 # Simplify reporting-status labels
@@ -147,7 +145,7 @@ knitr::kable(
 
 # How has youth mental health changed?
 
-Now that we've cleaned and filtered the data, we can look at how the percentage reporting excellent or very good mental health changed between 2019 and 2023. Comparing the four age and gender groups will help us see whether the decline was similar across groups or whether some experienced larger changes.
+With the clean and filtered data, we can look at how the percentage reporting excellent or very good mental health changed between 2019 and 2023. We can compare across age and gender groups to see whether the decline was similar across groups or whether some experienced larger changes.
 
 ```{r}
 plot_data <- analysis_data |>
@@ -192,7 +190,7 @@ The first thing that stands out is that the percentage reporting excellent or ve
 
 In 2019, boys aged 12–14 had the highest percentage reporting positive mental health, at around 80%. Girls in the same age group were also relatively likely to report positive mental health, at around 70%. Among older respondents, the percentages were lower: around 67% for boys and 50% for girls. By 2023, percentages had fallen across every group, with a particularly noticeable change among girls aged 12–14. This group experienced the steepest decline of all four groups, falling from approximately 70% to 37%.
 
-The annual percentages give us an overview of these changes, but they don't show whether respondents reported the same level of mental health in both years. Some reported excellent or very good mental health in both 2019 and 2023, while others reported it in one year but not the other, or in neither year. Let's take a closer look at how respondents were distributed across these four reporting patterns.
+The annual percentages give us an overview of these changes, but they don't show whether respondents reported the same level of mental health in both years. Some reported excellent or very good mental health in both 2019 and 2023, while others reported it in one year but not the other, or in neither year. To tease this apart, let's take a closer look at how respondents were distributed across these four reporting patterns.
 
 ```{r}
 # pivoting the data longer so that reporting status goes from four discrete columns to one variable with four choices
@@ -240,12 +238,14 @@ Across all four age and gender groups, the percentage reporting excellent or ver
 
 # Limitations
 
-There are several important limitations to these findings. Although it may be tempting to attribute these changes to the COVID-19 pandemic because of the period in which the data were collected, this analysis cannot establish the extent to which the pandemic contributed. The indicator also captures young people's own assessments of their mental health rather than clinical measures. This is particularly significant because gendered expectations may influence how people label and report on their mental health. It is also important to consider that only around 54% of those selected for the 2023 follow up completed the survey. This raises the possibility of attrition bias if those who completed the follow up differed systematically from those who did not. Although Statistics Canada applied survey weights to produce population estimates, non response may still affect the representativeness of the findings. Finally as mentioned above, the Boys+ and Girls+ categories do not allow us to examine non-binary respondents separately. Nevertheless, following the same cohort over four years offers a valuable opportunity to examine how perceived mental health changed as these young people moved through adolescence and into early adulthood.
+There are several important limitations to these findings. Although it may be tempting to attribute these changes to the COVID-19 pandemic because of the period in which the data were collected, this analysis cannot establish the extent to which the pandemic contributed. The indicator also captures young people's own assessments of their mental health rather than clinical measures. This is particularly significant because gendered expectations may influence how people label and report on their mental health. 
+
+It is also important to consider that only around half of those selected for the 2023 follow up completed the survey. This raises the possibility of attrition bias if those who completed the follow up differed systematically from those who did not. Although Statistics Canada applied survey weights to produce population estimates, non response may still affect the representativeness of the findings. Finally, as mentioned above, the Boys+ and Girls+ categories do not allow us to examine non-binary respondents separately. Nevertheless, following the same cohort over four years offers a valuable opportunity to examine how perceived mental health changed as these young people moved through adolescence and into early adulthood.
 
 # Conclusion
 
-Between 2019 and 2023, the percentage of Canadian youth reporting excellent or very good mental health declined across all four age and gender groups in this dataset. However, the findings reveal important differences in how these declines played out. Girls+ aged 12–14 experienced the steepest decline, while Girls+ aged 15–17 had the largest share of respondents who did not report excellent or very good mental health in either year. Among boys, younger respondents experienced a substantial decline but also had the largest share reporting excellent or very good mental health in both years.
+Between 2019 and 2023, the percentage of Canadian youth reporting excellent or very good mental health declined across all four age and gender groups in this dataset, but this varied by age and gender. Girls aged 12–14 experienced the steepest decline, while girls aged 15–17 had the largest share of respondents who did not report excellent or very good mental health in either year. Among boys, younger respondents experienced a substantial decline but also had the largest share reporting excellent or very good mental health in both years.
 
-This analysis suggests that adolescent girls may be struggling more with their mental health, may be more likely to report it than boys, or some combination of both. Younger girls appear particularly vulnerable given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
+These findings suggest that adolescent girls may be struggling more with their mental health, more likely to report it on a survey than boys, or some combination of both. Younger girls appear particularly vulnerable, given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
 
 # References
