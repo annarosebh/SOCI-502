@@ -39,6 +39,8 @@ The data were cleaned and analysed using R [@RCoreTeam], with packages from the 
 We begin by loading all the packages needed for this analysis and importing the CHSCY data.
 
 ```{r}
+#| message: false
+
 library(tidyverse)
 
 chscy_data <- read.csv("../data/data_story_data.csv")
