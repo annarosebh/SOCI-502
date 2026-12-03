@@ -26,7 +26,7 @@ Using this data set, we will explore: How did the percentage of Canadian youth r
 
 # Data & Provenance
 
-The data for this analysis come from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), a national survey examining the health and well-being of children and youth in Canada [@chscy2024]. The dataset was obtained from the Government of Canada's Open Government portal.
+The data for this analysis come from Statistics Canada's Canadian Health Survey on Children and Youth (CHSCY), a national survey examining the health and wellbeing of children and youth in Canada [@chscy2024]. The dataset was obtained from the Government of Canada's Open Government portal.
 
 The survey was developed by Statistics Canada in collaboration with the Public Health Agency of Canada and a national research team at the Offord Centre for Child Studies at McMaster University [@statcan2024]. Conducted in 2019 and again in 2023, the survey followed the same cohort of young people to examine changes in their health and wellbeing over time. Of the 41,934 participants selected for follow-up, 22,739 completed the 2023 survey. Statistics Canada applied survey weights to make the resulting estimates representative of the 2019 population of children and youth [@statcan2024].
 
@@ -190,7 +190,7 @@ The first thing that stands out is that the percentage reporting excellent or ve
 
 In 2019, boys aged 12–14 had the highest percentage reporting positive mental health, at around 80%. Girls in the same age group were also relatively likely to report positive mental health, at around 70%. Among older respondents, the percentages were lower: around 67% for boys and 50% for girls. By 2023, percentages had fallen across every group, with a particularly noticeable change among girls aged 12–14. This group experienced the steepest decline of all four groups, falling from approximately 70% to 37%.
 
-The annual percentages give us an overview of these changes, but they don't show whether respondents reported the same level of mental health in both years. Some reported excellent or very good mental health in both 2019 and 2023, while others reported it in one year but not the other, or in neither year. To tease this apart, let's take a closer look at how respondents were distributed across these four reporting patterns.
+The annual percentages give us an overview of these changes, but they don't show whether respondents reported excellent or very good mental health in both years, in one year only, or in neither year. To tease this apart, let's take a closer look at how respondents were distributed across these four reporting patterns.
 
 ```{r}
 # pivoting the data longer so that reporting status goes from four discrete columns to one variable with four choices
@@ -246,6 +246,6 @@ It is also important to consider that only around half of those selected for the
 
 Between 2019 and 2023, the percentage of Canadian youth reporting excellent or very good mental health declined across all four age and gender groups in this dataset, but this varied by age and gender. Girls aged 12–14 experienced the steepest decline, while girls aged 15–17 had the largest share of respondents who did not report excellent or very good mental health in either year. Among boys, younger respondents experienced a substantial decline but also had the largest share reporting excellent or very good mental health in both years.
 
-These findings suggest that adolescent girls may be struggling more with their mental health, more likely to report it on a survey than boys, or some combination of both. Younger girls appear particularly vulnerable, given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
+These findings suggest that adolescent girls may be experiencing poorer mental health than boys, more likely to report poorer mental health on a survey, or some combination of both. Younger girls appear particularly vulnerable, given the steep decline in their reported mental health between 2019 and 2023. Yet, because declines occurred across all four groups, attention and resources should be directed toward mental health supports for Canadian youth of all ages and genders.
 
 # References
